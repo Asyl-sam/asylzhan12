@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Студент қосу</title>
+</head>
+<body>
+    <h1>Жаңа студент қосу</h1>
+
+   <form method="POST" enctype="multipart/form-data">
+    {% csrf_token %}
+    Имя: <input type="text" name="first_name"><br><br>
+    Фамилия: <input type="text" name="last_name"><br><br>
+    Возраст: <input type="number" name="age"><br><br>
+    Группа: <input type="text" name="group"><br><br>
+    Фото: <input type="file" name="photo"><br><br>
+    <button type="submit">Сохранить</button>
+</form>
+
+    <br>
+    <a href="{% url 'student_list' %}">Студенттер тізіміне оралу</a>
+</body>
+</html>

@@ -1,0 +1,264 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <title>Колледж студенттері</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #eef2f7;
+            margin: 0;
+            padding: 0;
+            color: #2c3e50;
+        }
+
+        /* 🔹 Жоғарғы навигация */
+        .navbar {
+            background-color: #3b82f6;
+            color: white;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .navbar h1 {
+            margin: 0;
+            font-size: 22px;
+        }
+
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            margin-left: 18px;
+            font-weight: 500;
+            transition: color 0.3s ease;
+        }
+
+        .nav-links a:hover {
+            color: #bfdbfe;
+        }
+
+        .page {
+            max-width: 950px;
+            margin: 40px auto;
+            padding: 30px;
+            background-color: #ffffff;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+            border-radius: 12px;
+        }
+
+        .title {
+            text-align: center;
+            color: #1e3a8a;
+            margin-bottom: 35px;
+            font-size: 36px;
+            font-weight: bold;
+        }
+
+        .btn {
+            display: inline-block;
+            background-color: #3b82f6;
+            color: white;
+            padding: 10px 18px;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: bold;
+            transition: background-color 0.3s ease;
+        }
+
+        .btn:hover {
+            background-color: #2563eb;
+        }
+
+        /* 🔹 Профиль бөлімі */
+        .profile-card {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            background: #f3f4f6;
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+
+        .profile-card img {
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid #3b82f6;
+        }
+
+        .profile-info h2 {
+            margin: 0;
+            font-size: 22px;
+            color: #1f2937;
+        }
+
+        .profile-info p {
+            margin: 4px 0;
+            color: #374151;
+        }
+
+        /* 🔹 Студенттер */
+        .students {
+            list-style: none;
+            padding: 0;
+        }
+
+        .student-card {
+            display: flex;
+            align-items: flex-start;
+            gap: 20px;
+            background-color: #f9fafb;
+            padding: 20px;
+            border: 1px solid #d1d5db;
+            border-left: 5px solid #3b82f6;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            transition: background-color 0.3s ease;
+        }
+
+        .student-card:hover {
+            background-color: #f0f4f8;
+        }
+
+        .student-card img {
+            border-radius: 50%;
+            object-fit: cover;
+            width: 100px;
+            height: 100px;
+            border: 2px solid #3b82f6;
+        }
+
+        .student-card .name {
+            font-size: 22px;
+            font-weight: bold;
+            margin-bottom: 6px;
+            color: #111827;
+        }
+
+        .student-card .age,
+        .student-card .group {
+            margin-bottom: 5px;
+            color: #374151;
+        }
+
+        .actions {
+            margin-top: 12px;
+        }
+
+        .actions a {
+            color: #2563eb;
+            text-decoration: none;
+            margin-right: 12px;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .actions a:hover {
+            text-decoration: underline;
+            color: #1d4ed8;
+        }
+
+        @media (max-width: 600px) {
+            .student-card {
+                flex-direction: column;
+                align-items: center;
+                text-align: center;
+            }
+            .student-card img {
+                width: 80px;
+                height: 80px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 🔹 Навигация -->
+    <div class="navbar">
+        <h1>🎓 Колледж жүйесі</h1>
+        <div class="nav-links">
+            <a href="{% url 'student_list' %}">Басты бет</a>
+            <a href="{% url 'profile' %}">Профиль</a>
+            <a href="{% url 'logout' %}">Шығу</a>
+        </div>
+    </div>
+
+    <div class="page">
+
+        <!-- 🔹 ПРОФИЛЬ БӨЛІМІ -->
+        {% if profile %}
+        <div class="profile-card">
+            {% if profile.avatar %}
+                <img src="{{ profile.avatar.url }}" alt="Аватар">
+            {% else %}
+                <img src="{% static 'img/default-avatar.png' %}" alt="Аватар">
+            {% endif %}
+            <div class="profile-info">
+                <h2>Сәлем, {{ profile.user.username }}!</h2>
+                <p><strong>Email:</strong> {{ profile.user.email }}</p>
+                <p>{{ profile.bio|default:"Bio бос" }}</p>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- 🔹 Басты тақырып -->
+        <h1 class="title">🎓 Колледж студенттері</h1>
+        <a href="{% url 'add_student' %}" class="btn">➕ Студент қосу</a>
+
+        <!-- 🔹 Студенттер тізімі -->
+        <ul class="students">
+            {% for student in students %}
+                <li class="student-card">
+                    {% if student.photo %}
+                        <img src="{{ student.photo.url }}" alt="Фото {{ student.first_name }}">
+                    {% else %}
+                        <img src="{% static 'img/default-avatar.png' %}" alt="Фото жоқ">
+                    {% endif %}
+
+                    <div>
+                        <div class="name">{{ student.first_name }} {{ student.last_name }}</div>
+                        <div class="age">Жасы: {{ student.age }}</div>
+                        <div class="group">
+                            Тобы:
+                            {% if student.group %}
+                                {{ student.group.name }}
+                            {% else %}
+                                <em>Көрсетілмеген</em>
+                            {% endif %}
+                        </div>
+
+                        <div class="clubs">
+                            Клубтар:
+                            {% if student.clubs.all %}
+                                <ul>
+                                    {% for club in student.clubs.all %}
+                                        <li>{{ club.name }}</li>
+                                    {% empty %}
+                                        <li>Клубқа кірмеген</li>
+                                    {% endfor %}
+                                </ul>
+                            {% else %}
+                                <p>Клубқа кірмеген</p>
+                            {% endif %}
+                        </div>
+
+                        <div class="actions">
+                            <a href="{% url 'student_detail' student.id %}">Толығырақ</a> |
+                            <a href="{% url 'edit_student' student.id %}">Өңдеу</a> |
+                            <a href="{% url 'delete_student' student.id %}">Жою</a>
+                        </div>
+                    </div>
+                </li>
+            {% empty %}
+                <li>Студенттер әлі тіркелмеген</li>
+            {% endfor %}
+        </ul>
+    </div>
+</body>
+</html>
